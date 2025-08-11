@@ -116,43 +116,57 @@
 <script>
 const projectSteps = [
     {
-        name: "Conception",
-        date: "2025-05-10",
+        name: "Fixation des attendus du projet",
+        date: "2025-08-01",
         done: true,
-        estimatedDays: 5,
+        estimatedDays: 2,
         substeps: [
-            { name: "Brief client", date: "2025-05-02", done: true, estimatedDays: 2 },
-            { name: "Maquettes", date: "2025-05-08", done: true, estimatedDays: 3 }
+            { name: "RDV - Cahier des charges", date: "2025-08-01", done: true, estimatedDays: 1 },
+            { name: "Mise en forme de l'idée", date: "2025-08-02", done: true, estimatedDays: 1 }
         ]
     },
     {
-        name: "Développement",
-        date: "2025-06-20",
+        name: "Développement - Partie 1",
+        date: "2025-08-04",
         done: true,
-        estimatedDays: 15,
+        estimatedDays: 4,
         substeps: [
-            { name: "Frontend", date: "2025-06-05", done: true, estimatedDays: 7 },
-            { name: "Backend", date: "2025-06-18", done: true, estimatedDays: 8 }
+            { name: "Authentification", date: "2025-08-04", done: true, estimatedDays: 1 },
+            { name: "Interfaces", date: "2025-08-04", done: true, estimatedDays: 3 }
         ]
     },
     {
-        name: "Tests",
-        date: "2025-07-15",
+        name: "Détails",
+        date: "2025-08-07",
+        done: false,
+        estimatedDays: 3,
+        substeps: [
+            { name: "Carte", date: "2025-08-10", done: false, estimatedDays: 3 },
+            { name: "Administration", date: "2025-08-10", done: false, estimatedDays: 3 },
+            { name: "Conducteurs", date: "2025-08-10", done: false, estimatedDays: 3 }
+        ]
+    },
+    {
+        name: "Améliorations",
+        date: "2025-08-20",
         done: false,
         estimatedDays: 7,
         substeps: [
-            { name: "Unitaires", date: "2025-07-05", done: false, estimatedDays: 3 },
-            { name: "Intégration", date: "2025-07-12", done: false, estimatedDays: 4 }
+            { name: "Design", date: "2025-08-20", done: false, estimatedDays: 2 },
+            { name: "Fonctionnement", date: "2025-08-20", done: false, estimatedDays: 2 },
+            { name: "Automatisation", date: "2025-08-20", done: false, estimatedDays: 3 }
         ]
     },
     {
         name: "Lancement",
-        date: "2025-09-01",
+        date: "2025-08-21",
         done: false,
-        estimatedDays: 5,
+        estimatedDays: 7,
         substeps: [
-            { name: "Pré-lancement", date: "2025-08-25", done: false, estimatedDays: 2 },
-            { name: "Annonce", date: "2025-09-01", done: false, estimatedDays: 3 }
+            { name: "Test de terrain", date: "2025-08-21", done: false, estimatedDays: 2 },
+            { name: "Remise au client", date: "2025-08-21", done: false, estimatedDays: 2 },
+            { name: "Réserves", date: "2025-08-21", done: false, estimatedDays: 2 },
+            { name: "Retour d'expérience", date: "2026-08-21", done: false, estimatedDays: 3 }
         ]
     }
 ];
