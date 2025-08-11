@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Suivi de Projet - Point Rouge</title>
+<style>
+    body {
+        font-family: 'Segoe UI', sans-serif;
+        background: linear-gradient(180deg, #1e1e2f, #2d2d44);
+        color: #fff;
+        margin: 0;
+        height: 100vh;
+        overflow-y: auto;
+    }
+    header {
+        text-align: center;
+        padding: 20px;
+    }
+    header h1 {
+        font-size: 2em;
+        margin-bottom: 10px;
+    }
+    .progress-container {
+        display: flex;
+        justify-content: center;
+        padding: 50px 0;
+        position: relative;
+    }
+    .track {
+        position: relative;
+        width: 8px;
+        background: #555;
+        border-radius: 4px;
+        height: 600px;
+    }
+    .track-fill {
+        position: absolute;
+        left: 0;
+        width: 8px;
+        background: linear-gradient(180deg, #4cafef, #00ff99);
+        border-radius: 4px;
+        bottom: 0;
+        height: 0;
+        transition: height 1s ease-in-out;
+    }
+    .progress-point {
+        position: absolute;
+        left: -21px;
+        width: 50px;
+        height: 50px;
+        background: red;
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-weight: bold;
+        color: white;
+        font-size: 0.9em;
+        box-shadow: 0 0 15px rgba(255,0,0,0.8);
+        transition: bottom 1s ease-in-out;
+    }
+    .stations {
+        margin-left: 60px;
+    }
+    .station {
+        margin: 50px 0;
+    }
+    .station h3 {
+        font-size: 1.1em;
+        margin: 0;
+    }
+    .station .date {
+        font-size: 0.85em;
+        color: #aaa;
+    }
+    .substeps {
+        margin-top: 10px;
+    }
+    .substep {
+        font-size: 0.85em;
+        color: #ccc;
+        margin-top: 5px;
+    }
+    .next-step-info {
+        margin-top: 40px;
+        padding: 20px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 10px;
+        text-align: center;
+    }
+    .next-step-info h2 {
+        margin: 0 0 10px 0;
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>📍 Suivi de Projet</h1>
+</header>
+
+<div class="progress-container">
+    <div class="track">
+        <div class="track-fill" id="trackFill"></div>
+        <div class="progress-point" id="progressPoint">0%</div>
+    </div>
+    <div class="stations" id="stations"></div>
+</div>
+
+<div class="next-step-info" id="nextStepInfo">
+    <h2>Prochaine étape à valider</h2>
+    <p id="nextStepName">—</p>
+    <p id="timeEstimate">Temps estimé : —</p>
+</div>
+
+<script>
+const projectSteps = [
+    {
+        name: "Conception",
+        date: "2025-05-10",
+        done: true,
+        estimatedDays: 5,
+        substeps: [
+            { name: "Brief client", date: "2025-05-02", done: true, estimatedDays: 2 },
+            { name: "Maquettes", date: "2025-05-08", done: true, estimatedDays: 3 }
+        ]
+    },
+    {
+        name: "Développement",
+        date: "2025-06-20",
+        done: true,
+        estimatedDays: 15,
+        substeps: [
+            { name: "Frontend", date: "2025-06-05", done: true, estimatedDays: 7 },
+            { name: "Backend", date: "2025-06-18", done: true, estimatedDays: 8 }
+        ]
+    },
+    {
+        name: "Tests",
+        date: "2025-07-15",
+        done: false,
+        estimatedDays: 7,
+        substeps: [
+            { name: "Unitaires", date: "2025-07-05", done: false, estimatedDays: 3 },
+            { name: "Intégration", date: "2025-07-12", done: false, estimatedDays: 4 }
+        ]
+    },
+    {
+        name: "Lancement",
+        date: "2025-09-01",
+        done: false,
+        estimatedDays: 5,
+        substeps: [
+            { name: "Pré-lancement", date: "2025-08-25", done: false, estimatedDays: 2 },
+            { name: "Annonce", date: "2025-09-01", done: false, estimatedDays: 3 }
+        ]
+    }
+];
+
+function renderProgress() {
+    const stationsDiv = document.getElementById("stations");
+    let completedCount = 0;
+    let totalCount = 0;
+    let nextStep = null;
+    let timeEstimate = 0;
+
+    stationsDiv.innerHTML = "";
+    projectSteps.forEach(step => {
+        totalCount++;
+        if (step.done) {
+            completedCount++;
+        } else if (!nextStep) {
+            nextStep = step;
+            timeEstimate = step.estimatedDays;
+            step.substeps.forEach(s => { if (!s.done) timeEstimate += 0; });
+        }
+
+        let stationEl = document.createElement("div");
+        stationEl.className = "station";
+        stationEl.innerHTML = `
+            <h3>${step.name}</h3>
+            <div class="date">${step.date}</div>
+            <div class="substeps">
+                ${step.substeps.map(sub => {
+                    totalCount++;
+                    if (sub.done) completedCount++;
+                    return `<div class="substep">${sub.done ? "✅" : "⏳"} ${sub.name} (${sub.date})</div>`;
+                }).join("")}
+            </div>
+        `;
+        stationsDiv.appendChild(stationEl);
+    });
+
+    const percent = Math.round((completedCount / totalCount) * 100);
+    const trackHeight = document.querySelector(".track").offsetHeight;
+    document.getElementById("trackFill").style.height = `${percent}%`;
+    document.getElementById("progressPoint").style.bottom = `${percent}%`;
+    document.getElementById("progressPoint").innerText = `${percent}%`;
+
+    if (nextStep) {
+        document.getElementById("nextStepName").innerText = nextStep.name;
+        document.getElementById("timeEstimate").innerText = `Temps estimé : ${timeEstimate} jours`;
+    }
+}
+
+renderProgress();
+</script>
+
+</body>
+</html>
