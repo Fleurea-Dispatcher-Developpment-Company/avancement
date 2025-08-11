@@ -1,223 +1,412 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<title>Suivi de Projet - Point Rouge</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Suivi de Projet - Barrière d'eau animée</title>
 <style>
-    body {
-        font-family: 'Segoe UI', sans-serif;
-        background: linear-gradient(180deg, #1e1e2f, #2d2d44);
-        color: #fff;
-        margin: 0;
-        height: 100vh;
-        overflow-y: auto;
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    height: 100vh;
+    background: linear-gradient(180deg, #0a1f3d 0%, #001219 100%);
+    font-family: 'Poppins', sans-serif;
+    color: #e0e7ff;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    padding: 1.5rem;
+    text-align: center;
+    background: #041f4a;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.7);
+  }
+  header h1 {
+    margin: 0;
+    font-weight: 600;
+    font-size: 2.5rem;
+    letter-spacing: 2px;
+    text-shadow: 0 0 12px #45aaffaa;
+  }
+
+  main {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    position: relative;
+    padding: 2rem 1rem 3rem;
+  }
+
+  /* Container progress & stations */
+  .progress-wrapper {
+    position: relative;
+    width: 320px;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding-left: 70px;
+  }
+
+  /* Vertical line container */
+  .line-container {
+    position: absolute;
+    left: 35px;
+    top: 0;
+    bottom: 0;
+    width: 10px;
+    background: #333a55;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  /* Animated water fill */
+  .water-fill {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 0;
+    background:
+      linear-gradient(180deg, #4bc6ffcc 20%, #0085ffaa 80%);
+    animation: waterRise 2s forwards ease-out;
+    border-radius: 10px 10px 0 0;
+    box-shadow: 0 0 15px 3px #40baff88 inset;
+  }
+
+  @keyframes waterRise {
+    from { height: 0; }
+    to { height: var(--fill-height); }
+  }
+
+  /* Glow pulse for completed steps */
+  .station.done > .marker {
+    background: #00ffab;
+    box-shadow:
+      0 0 8px 2px #00ffab,
+      0 0 18px 6px #00ffaa88;
+    animation: pulseGlow 2.8s ease-in-out infinite;
+  }
+
+  @keyframes pulseGlow {
+    0%, 100% {
+      box-shadow:
+        0 0 8px 2px #00ffab,
+        0 0 18px 6px #00ffaa88;
     }
-    header {
-        text-align: center;
-        padding: 20px;
+    50% {
+      box-shadow:
+        0 0 14px 5px #00ffab,
+        0 0 25px 12px #00ffaaaa;
     }
-    header h1 {
-        font-size: 2em;
-        margin-bottom: 10px;
-    }
-    .progress-container {
-        display: flex;
-        justify-content: center;
-        padding: 50px 0;
-        position: relative;
-    }
-    .track {
-        position: relative;
-        width: 8px;
-        background: #555;
-        border-radius: 4px;
-        height: 600px;
-    }
-    .track-fill {
-        position: absolute;
-        left: 0;
-        width: 8px;
-        background: linear-gradient(180deg, #4cafef, #00ff99);
-        border-radius: 4px;
-        bottom: 0;
-        height: 0;
-        transition: height 1s ease-in-out;
-    }
-    .progress-point {
-        position: absolute;
-        left: -21px;
-        width: 50px;
-        height: 50px;
-        background: red;
-        border-radius: 50%;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        font-weight: bold;
-        color: white;
-        font-size: 0.9em;
-        box-shadow: 0 0 15px rgba(255,0,0,0.8);
-        transition: bottom 1s ease-in-out;
-    }
-    .stations {
-        margin-left: 60px;
-    }
-    .station {
-        margin: 50px 0;
-    }
-    .station h3 {
-        font-size: 1.1em;
-        margin: 0;
-    }
-    .station .date {
-        font-size: 0.85em;
-        color: #aaa;
-    }
-    .substeps {
-        margin-top: 10px;
-    }
-    .substep {
-        font-size: 0.85em;
-        color: #ccc;
-        margin-top: 5px;
-    }
-    .next-step-info {
-        margin-top: 40px;
-        padding: 20px;
-        background: rgba(255,255,255,0.05);
-        border-radius: 10px;
-        text-align: center;
-    }
-    .next-step-info h2 {
-        margin: 0 0 10px 0;
-    }
+  }
+
+  /* Marker for each step */
+  .marker {
+    position: absolute;
+    left: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 3px solid #444f66;
+    background: #777d99;
+    transition: background 0.3s, box-shadow 0.3s;
+  }
+
+  /* Next step blinking bubble */
+  .station.next > .marker {
+    background: #ff4040;
+    box-shadow:
+      0 0 12px 5px #ff4040cc,
+      0 0 30px 10px #ff404080;
+    animation: blinkRed 1.5s infinite;
+    border-color: #ff2020;
+  }
+  @keyframes blinkRed {
+    0%, 100% { box-shadow: 0 0 12px 5px #ff4040cc, 0 0 30px 10px #ff404080; }
+    50% { box-shadow: 0 0 18px 8px #ff8080cc, 0 0 40px 15px #ff808080; }
+  }
+
+  /* Stations container */
+  .station {
+    position: relative;
+    padding-left: 50px;
+    margin-bottom: 70px;
+  }
+
+  /* Position marker vertically */
+  .station .marker {
+    top: 0;
+  }
+
+  /* Step title */
+  .station h3 {
+    margin: 0 0 6px;
+    font-weight: 600;
+    font-size: 1.2rem;
+    color: #c5d2ff;
+    text-shadow: 0 0 5px #4a6cffaa;
+  }
+
+  /* Date text */
+  .station .date {
+    font-size: 0.85rem;
+    color: #a0b0d0;
+    margin-bottom: 8px;
+  }
+
+  /* Substeps container */
+  .substeps {
+    margin-left: 20px;
+    border-left: 2px solid #3b4a6b;
+    padding-left: 15px;
+  }
+
+  /* Each substep */
+  .substep {
+    font-size: 0.9rem;
+    color: #adb9d9;
+    margin: 8px 0;
+    display: flex;
+    align-items: center;
+  }
+  .substep.done {
+    color: #72f0a5;
+    text-shadow: 0 0 5px #44cc8aaa;
+  }
+  .substep.pending {
+    color: #f0a572;
+    text-shadow: 0 0 5px #cc7844aa;
+  }
+  .substep .icon {
+    margin-right: 8px;
+    font-weight: bold;
+  }
+
+  /* Percentage bubble */
+  .percent {
+    position: absolute;
+    left: -55px;
+    top: 6px;
+    background: #222b48;
+    border-radius: 12px;
+    padding: 4px 10px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: #76c7ff;
+    box-shadow: 0 0 12px #56aaff88;
+    user-select: none;
+  }
+
+  /* Next step info bar */
+  .next-step-info {
+    background: #112e55dd;
+    margin: 2rem auto 1rem;
+    padding: 1.3rem 2rem;
+    border-radius: 16px;
+    width: 320px;
+    box-shadow: 0 0 15px #2288ffbb;
+    text-align: center;
+  }
+  .next-step-info h2 {
+    margin: 0 0 10px;
+    font-weight: 700;
+    color: #00e7ff;
+    text-shadow: 0 0 15px #00dfffcc;
+  }
+  .next-step-info p {
+    margin: 4px 0;
+    font-size: 1.1rem;
+    color: #bbf7ff;
+  }
+
+  /* Scrollbar styles for modern browsers */
+  .progress-wrapper::-webkit-scrollbar {
+    width: 8px;
+  }
+  .progress-wrapper::-webkit-scrollbar-thumb {
+    background: #2288ffbb;
+    border-radius: 4px;
+  }
+  .progress-wrapper::-webkit-scrollbar-track {
+    background: #0a1f3d;
+  }
+
 </style>
 </head>
 <body>
 
 <header>
-    <h1>📍 Suivi de Projet</h1>
+  <h1>📍 Suivi de Projet</h1>
 </header>
 
-<div class="progress-container">
-    <div class="track">
-        <div class="track-fill" id="trackFill"></div>
-        <div class="progress-point" id="progressPoint">0%</div>
+<main>
+  <div class="progress-wrapper" id="progressWrapper">
+    <div class="line-container" aria-hidden="true">
+      <div class="water-fill" id="waterFill" style="--fill-height: 0%;"></div>
     </div>
-    <div class="stations" id="stations"></div>
-</div>
+  </div>
+</main>
 
-<div class="next-step-info" id="nextStepInfo">
-    <h2>Prochaine étape à valider</h2>
-    <p id="nextStepName">—</p>
-    <p id="timeEstimate">Temps estimé : —</p>
+<div class="next-step-info" id="nextStepInfo" aria-live="polite">
+  <h2>Prochaine étape à valider</h2>
+  <p id="nextStepName">—</p>
+  <p id="timeEstimate">Temps estimé : —</p>
 </div>
 
 <script>
-const projectSteps = [
+  const projectSteps = [
     {
-        name: "Fixation des attendus du projet",
-        date: "2025-08-01",
-        done: true,
-        estimatedDays: 2,
-        substeps: [
-            { name: "RDV - Cahier des charges", date: "2025-08-01", done: true, estimatedDays: 1 },
-            { name: "Mise en forme de l'idée", date: "2025-08-02", done: true, estimatedDays: 1 }
-        ]
+      name: "Fixation des attendus du projet",
+      date: "2025-08-01",
+      done: true,
+      estimatedDays: 2,
+      substeps: [
+        { name: "RDV - Cahier des charges", date: "2025-08-01", done: true, estimatedDays: 1 },
+        { name: "Mise en forme de l'idée", date: "2025-08-02", done: true, estimatedDays: 1 }
+      ]
     },
     {
-        name: "Développement - Partie 1",
-        date: "2025-08-04",
-        done: true,
-        estimatedDays: 4,
-        substeps: [
-            { name: "Authentification", date: "2025-08-04", done: true, estimatedDays: 1 },
-            { name: "Interfaces", date: "2025-08-04", done: true, estimatedDays: 3 }
-        ]
+      name: "Développement - Partie 1",
+      date: "2025-08-04",
+      done: true,
+      estimatedDays: 4,
+      substeps: [
+        { name: "Authentification", date: "2025-08-04", done: true, estimatedDays: 1 },
+        { name: "Interfaces", date: "2025-08-04", done: true, estimatedDays: 3 }
+      ]
     },
     {
-        name: "Développement - Partie 2",
-        date: "2025-08-07",
-        done: true,
-        estimatedDays: 3,
-        substeps: [
-            { name: "Carte", date: "2025-08-10", done: true, estimatedDays: 3 },
-            { name: "Administration", date: "2025-08-10", done: true, estimatedDays: 3 },
-            { name: "Conducteurs", date: "2025-08-10", done: true, estimatedDays: 3 }
-        ]
+      name: "Développement - Partie 2",
+      date: "2025-08-07",
+      done: true,
+      estimatedDays: 3,
+      substeps: [
+        { name: "Carte", date: "2025-08-10", done: true, estimatedDays: 3 },
+        { name: "Administration", date: "2025-08-10", done: true, estimatedDays: 3 },
+        { name: "Conducteurs", date: "2025-08-10", done: true, estimatedDays: 3 }
+      ]
     },
     {
-        name: "Améliorations",
-        date: "2025-08-20",
-        done: false,
-        estimatedDays: 7,
-        substeps: [
-            { name: "Design", date: "2025-08-20", done: false, estimatedDays: 2 },
-            { name: "Fonctionnement", date: "2025-08-20", done: false, estimatedDays: 2 },
-            { name: "Automatisation", date: "2025-08-20", done: false, estimatedDays: 3 }
-        ]
+      name: "Améliorations",
+      date: "2025-08-20",
+      done: false,
+      estimatedDays: 7,
+      substeps: [
+        { name: "Design", date: "2025-08-20", done: false, estimatedDays: 2 },
+        { name: "Fonctionnement", date: "2025-08-20", done: false, estimatedDays: 2 },
+        { name: "Automatisation", date: "2025-08-20", done: false, estimatedDays: 3 }
+      ]
     },
     {
-        name: "Lancement",
-        date: "2025-08-21",
-        done: false,
-        estimatedDays: 7,
-        substeps: [
-            { name: "Test de terrain", date: "2025-08-21", done: false, estimatedDays: 2 },
-            { name: "Remise au client", date: "2025-08-21", done: false, estimatedDays: 2 },
-            { name: "Réserves", date: "2025-08-21", done: false, estimatedDays: 2 },
-            { name: "Retour d'expérience", date: "2026-08-21", done: false, estimatedDays: 3 }
-        ]
+      name: "Lancement",
+      date: "2025-08-21",
+      done: false,
+      estimatedDays: 7,
+      substeps: [
+        { name: "Test de terrain", date: "2025-08-21", done: false, estimatedDays: 2 },
+        { name: "Remise au client", date: "2025-08-21", done: false, estimatedDays: 2 },
+        { name: "Réserves", date: "2025-08-21", done: false, estimatedDays: 2 },
+        { name: "Retour d'expérience", date: "2026-08-21", done: false, estimatedDays: 3 }
+      ]
     }
-];
+  ];
 
-function renderProgress() {
-    const stationsDiv = document.getElementById("stations");
-    let completedCount = 0;
-    let totalCount = 0;
+  function renderProgress() {
+    const container = document.getElementById('progressWrapper');
+    container.querySelectorAll('.station').forEach(n => n.remove()); // clean old
+
+    let totalItems = 0;
+    let doneItems = 0;
     let nextStep = null;
-    let timeEstimate = 0;
 
-    stationsDiv.innerHTML = "";
     projectSteps.forEach(step => {
-        totalCount++;
-        if (step.done) {
-            completedCount++;
-        } else if (!nextStep) {
-            nextStep = step;
-            timeEstimate = step.estimatedDays;
-            step.substeps.forEach(s => { if (!s.done) timeEstimate += 0; });
-        }
-
-        let stationEl = document.createElement("div");
-        stationEl.className = "station";
-        stationEl.innerHTML = `
-            <h3>${step.name}</h3>
-            <div class="date">${step.date}</div>
-            <div class="substeps">
-                ${step.substeps.map(sub => {
-                    totalCount++;
-                    if (sub.done) completedCount++;
-                    return `<div class="substep">${sub.done ? "✅" : "⏳"} ${sub.name} (${sub.date})</div>`;
-                }).join("")}
-            </div>
-        `;
-        stationsDiv.appendChild(stationEl);
+      totalItems++; if(step.done) doneItems++;
+      step.substeps.forEach(sub => { totalItems++; if(sub.done) doneItems++; });
     });
 
-    const percent = Math.round((completedCount / totalCount) * 100);
-    const trackHeight = document.querySelector(".track").offsetHeight;
-    document.getElementById("trackFill").style.height = `${percent}%`;
-    document.getElementById("progressPoint").style.bottom = `${percent}%`;
-    document.getElementById("progressPoint").innerText = `${percent}%`;
+    // Calculate completion %
+    let completion = Math.round((doneItems / totalItems) * 100);
+    const waterFill = document.getElementById('waterFill');
+    waterFill.style.setProperty('--fill-height', `${completion}%`);
+    waterFill.style.animation = 'none';
+    waterFill.offsetHeight; // trigger reflow
+    waterFill.style.animation = 'waterRise 2s forwards ease-out';
 
-    if (nextStep) {
-        document.getElementById("nextStepName").innerText = nextStep.name;
-        document.getElementById("timeEstimate").innerText = `Temps estimé : ${timeEstimate} jours`;
+    // Create station elements
+    projectSteps.forEach((step, index) => {
+      // Determine state
+      let stateClass = '';
+      if(step.done) stateClass = 'done';
+      else if (!nextStep) {
+        nextStep = step;
+        stateClass = 'next';
+      }
+
+      // Count done in step + subs for percent
+      let doneCountStep = step.done ? 1 : 0;
+      let totalCountStep = 1;
+      step.substeps.forEach(s => {
+        totalCountStep++;
+        if(s.done) doneCountStep++;
+      });
+      let stepPercent = Math.round((doneCountStep / totalCountStep)*100);
+
+      const stationDiv = document.createElement('div');
+      stationDiv.className = 'station '+stateClass;
+      stationDiv.style.position = 'relative';
+
+      // Marker (circle)
+      const marker = document.createElement('div');
+      marker.className = 'marker';
+      stationDiv.appendChild(marker);
+
+      // Percent bubble
+      const percentBubble = document.createElement('div');
+      percentBubble.className = 'percent';
+      percentBubble.textContent = `${stepPercent}%`;
+      stationDiv.appendChild(percentBubble);
+
+      // Step title
+      const h3 = document.createElement('h3');
+      h3.textContent = step.name;
+      stationDiv.appendChild(h3);
+
+      // Date
+      const dateDiv = document.createElement('div');
+      dateDiv.className = 'date';
+      dateDiv.textContent = step.date;
+      stationDiv.appendChild(dateDiv);
+
+      // Substeps
+      const substepsDiv = document.createElement('div');
+      substepsDiv.className = 'substeps';
+      step.substeps.forEach(sub => {
+        const subDiv = document.createElement('div');
+        subDiv.className = 'substep '+(sub.done ? 'done' : 'pending');
+        subDiv.innerHTML = `<span class="icon">${sub.done ? '✅' : '⏳'}</span> ${sub.name} (${sub.date})`;
+        substepsDiv.appendChild(subDiv);
+      });
+      stationDiv.appendChild(substepsDiv);
+
+      container.appendChild(stationDiv);
+    });
+
+    // Update next step info
+    if(nextStep) {
+      document.getElementById('nextStepName').textContent = nextStep.name;
+      document.getElementById('timeEstimate').textContent = `Temps estimé : ${nextStep.estimatedDays} jours`;
+    } else {
+      document.getElementById('nextStepName').textContent = 'Tous les objectifs sont terminés 🎉';
+      document.getElementById('timeEstimate').textContent = '';
     }
-}
+  }
 
-renderProgress();
+  renderProgress();
 </script>
 
 </body>
